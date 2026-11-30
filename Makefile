@@ -34,6 +34,7 @@ lint: actions-lock-verify-local
 	bash -n completions/ghist.bash
 	zsh -n completions/ghist.zsh
 	zsh -n tests/it/common/completion.zsh
+	ruby -wc packaging/homebrew/formula.rb.in
 	cargo fmt --check
 	cargo clippy --all-targets -- -D warnings
 	$(PRETTIER) --check .

@@ -35,6 +35,16 @@ use std::sync::{
     atomic::{AtomicUsize, Ordering},
 };
 
+const BUILD_VERSION: &str = match option_env!("GHIST_BUILD_VERSION") {
+    Some(version) => version,
+    None => env!("CARGO_PKG_VERSION"),
+};
+
+const _: () = assert!(
+    !BUILD_VERSION.is_empty(),
+    "GHIST_BUILD_VERSION is set but empty; unset it or set it to a version"
+);
+
 #[derive(Debug, Default)]
 pub struct Context {
     pub args: Vec<OsString>,
@@ -83,9 +93,7 @@ pub fn run(ctx: &Context, out: &mut dyn Write, err: &mut dyn Write) -> Exit {
 fn execute(ctx: &Context, out: &mut dyn Write, err: &mut dyn Write) -> Result<(), error::Error> {
     match args::parse(&ctx.args)? {
         args::Action::Help => out.write_all(args::HELP.as_bytes())?,
-        args::Action::Version => {
-            out.write_all(concat!("ghist ", env!("CARGO_PKG_VERSION"), "\n").as_bytes())?;
-        }
+        args::Action::Version => out.write_all(format!("{BUILD_VERSION}\n").as_bytes())?,
         args::Action::Log(args) => return log(ctx, &args, out, err),
         args::Action::Completions(shell) => out.write_all(shell.script().as_bytes())?,
     }
@@ -249,13 +257,18 @@ mod tests {
     }
 
     #[test]
+    fn build_version_is_the_variable_or_the_crate_version() {
+        assert_eq!(
+            BUILD_VERSION,
+            option_env!("GHIST_BUILD_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"))
+        );
+    }
+
+    #[test]
     fn informational_output() {
         for (args, expected) in [
             (vec!["--help"], args::HELP),
-            (
-                vec!["--version"],
-                concat!("ghist ", env!("CARGO_PKG_VERSION"), "\n"),
-            ),
+            (vec!["--version"], &format!("{BUILD_VERSION}\n")),
             (
                 vec!["--completions", "bash"],
                 completions::Shell::Bash.script(),
@@ -294,10 +307,7 @@ mod tests {
     fn handles_each_partial_stdout_write() {
         for (args, size) in [
             (vec!["--help"], args::HELP.len()),
-            (
-                vec!["--version"],
-                concat!("ghist ", env!("CARGO_PKG_VERSION"), "\n").len(),
-            ),
+            (vec!["--version"], BUILD_VERSION.len() + 1),
             (
                 vec!["--completions", "bash"],
                 completions::Shell::Bash.script().len(),

@@ -93,6 +93,19 @@ first-page latency:
 git commit-graph write --reachable
 ```
 
+## Installation
+
+With [Homebrew](https://brew.sh/):
+
+```sh
+brew install shields/tap/ghist
+```
+
+The formula builds from source with Rust and uses the system Git on macOS.
+`ghist --version` prints the release version and the source commit, for example
+`0.20261029.1 (0123456789abcdef0123456789abcdef01234567)`. Other builds print
+only the crate version.
+
 ## Shell completions
 
 For Bash, including macOS’s Bash 3.2, add this to `~/.bashrc`:
@@ -116,8 +129,9 @@ completion package. Generating a script works outside a Git repository.
 
 ## Development
 
-Install Bash, Zsh, [Bun](https://bun.sh/), [Lefthook](https://lefthook.dev/),
-and [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov), then run:
+Install Bash, Zsh, Ruby, [Bun](https://bun.sh/),
+[Lefthook](https://lefthook.dev/), and
+[cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov), then run:
 
 ```sh
 bun install --frozen-lockfile
@@ -157,3 +171,9 @@ After it exists, configure its trusted publisher for `shields/ghist`, workflow
 [crates.io setup instructions](https://crates.io/docs/trusted-publishing).
 Subsequent pushes to `main` run the full CI workflow before publishing with a
 short-lived OIDC token.
+
+The same workflow tags every tested `main` commit that is still the tip of
+`main` as `v0.YYYYMMDD.N`. The [Homebrew tap](https://msrl.dev/homebrew-tap)
+picks up new tags; see its
+[release documentation](https://msrl.dev/homebrew-tap/blob/main/docs/releases.md).
+The formula template is `packaging/homebrew/formula.rb.in`.

@@ -34,7 +34,8 @@ mod tests {
             ctx.args = vec![arg.into()];
             let (exit, out, err) = capture(&ctx);
             assert_eq!(exit, Exit::Code(0));
-            assert!(out.starts_with(b"ghist"));
+            assert_ne!(out, []);
+            assert_eq!(out.starts_with(b"ghist"), arg == "--help");
             assert_eq!(err, b"");
         }
         for shell in ["bash", "zsh"] {
