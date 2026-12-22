@@ -36,11 +36,11 @@ lint: actions-lock-verify-local
 	ruby -wc packaging/homebrew/formula.rb.in
 	cargo fmt --check
 	cargo clippy --all-targets -- -D warnings
-	bun fmt --check
+	bun fmt --no-script --no-config --check
 
 fmt:
 	cargo fmt
-	bun fmt
+	bun fmt --no-script --no-config
 
 coverage:
 	cargo +$(NIGHTLY) llvm-cov --fail-under-lines 100 --ignore-filename-regex '(^|/)tests/'

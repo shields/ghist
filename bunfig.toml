@@ -2,6 +2,5 @@
 # Three days, as in Renovate's npm cooldown.
 minimumReleaseAge = 259200
 
-# Keeps bun fmt from applying a [fmt] section in a bunfig.toml above this
-# directory.
 [fmt]
+proseWrap = "always"

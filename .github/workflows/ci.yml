@@ -38,7 +38,6 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2.2.0
       - run: rustup show active-toolchain
-      - run: bun install --frozen-lockfile
       - run: sudo apt-get update && sudo apt-get install -y zsh
       - run: make actions-lock-install
         env:

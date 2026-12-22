@@ -134,7 +134,6 @@ Install Bash, Zsh, Ruby, [Bun](https://bun.sh/),
 [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov), then run:
 
 ```sh
-bun install --frozen-lockfile
 rustup toolchain install "$(make print-nightly)" --profile minimal --component llvm-tools-preview
 lefthook install
 make lint test coverage
