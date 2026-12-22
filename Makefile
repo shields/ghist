@@ -15,7 +15,6 @@
 .PHONY: build install test lint fmt coverage print-nightly run clean publish publish-dry-run bench
 
 NIGHTLY := nightly-2026-10-06
-PRETTIER ?= bunx --no-install prettier
 
 export BENCH_REPO ?= .
 export BENCH_REV ?= HEAD~100..HEAD
@@ -37,11 +36,11 @@ lint: actions-lock-verify-local
 	ruby -wc packaging/homebrew/formula.rb.in
 	cargo fmt --check
 	cargo clippy --all-targets -- -D warnings
-	$(PRETTIER) --check .
+	bun fmt --check
 
 fmt:
 	cargo fmt
-	$(PRETTIER) --write .
+	bun fmt
 
 coverage:
 	cargo +$(NIGHTLY) llvm-cov --fail-under-lines 100 --ignore-filename-regex '(^|/)tests/'
