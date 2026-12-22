@@ -129,19 +129,28 @@ completion package. Generating a script works outside a Git repository.
 
 ## Development
 
-Install Bash, Zsh, Ruby, [Bun](https://bun.sh/),
-[Lefthook](https://lefthook.dev/), and
+Install Bash, Zsh, Ruby, [Bun](https://bun.sh/) (any version, to install the
+pinned one), [Lefthook](https://lefthook.dev/), and
 [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov), then run:
 
 ```sh
+make setup
 rustup toolchain install "$(make print-nightly)" --profile minimal --component llvm-tools-preview
 lefthook install
 make lint test coverage
 ```
 
-`rust-toolchain.toml` pins stable Rust. Coverage uses the dated nightly in the
-Makefile and requires 100% line coverage. The pre-commit hook runs lint and
-coverage. `make fmt` formats Rust, documentation, and configuration files.
+`package.json` pins the Bun, in this platform's `@oven/bun-*` entry; Renovate
+keeps it current. `make setup`, `make lint` and `make fmt` run `bun install`,
+which installs that Bun when it is missing or out of date and changes nothing
+otherwise, and then run it. `make` first checks that `packageManager` equals
+this platform's pin and that the platform has an entry. A build that is not
+current is replaced by a Bun from outside `node_modules`, so any Bun on the
+`PATH` will do; a build whose binary does not run is reported with how to fix
+it, not repaired. `rust-toolchain.toml` pins stable Rust. Coverage uses the
+dated nightly in the Makefile and requires 100% line coverage. The pre-commit
+hook runs lint and coverage. `make fmt` formats Rust, documentation, and
+configuration files.
 
 The generated differential tests compare output with Git. Run
 `PROPTEST_CASES=1024 make test` for the full milestone check, or set
