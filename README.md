@@ -26,7 +26,10 @@ ghist [-p|--patch] [--stat] [<rev>|<a>..<b>|<a>...<b>|^<rev>…] [--] [<path>…
 
 Git handles revision syntax, topological order, path filtering, mailmap,
 encodings, and diffs. SHA-1 and SHA-256 repositories, shallow clones, and
-replacement objects work as they do in `git log`.
+replacement objects work as they do in `git log`. `log.follow`,
+`log.showSignature`, and `log.date` are ignored: a path’s history stops at
+renames, signatures are not shown, and dates always use the format shown under
+Display.
 
 Use `-p` or `--patch` for patches, `--stat` for a summary, or both. Merges show
 neither. Root commits show changes against the empty tree unless `log.showRoot`
@@ -101,17 +104,29 @@ With [Homebrew](https://brew.sh/):
 brew install shields/tap/ghist
 ```
 
-The formula builds from source with Rust and uses the system Git on macOS.
-`ghist --version` prints the release version and the source commit, for example
+On macOS, the formula uses the system Git.
+
+Or from [crates.io](https://crates.io/crates/ghist):
+
+```sh
+cargo install --locked ghist
+```
+
+`ghist --version` from a Homebrew build prints the release version and the
+source commit, for example
 `0.20261029.1 (0123456789abcdef0123456789abcdef01234567)`. Other builds print
 only the crate version.
 
 ## Shell completions
 
+Homebrew installs both completions; they load with
+[Homebrew’s shell completion setup](https://docs.brew.sh/Shell-Completion). For
+other installs, set them up as follows.
+
 For Bash, including macOS’s Bash 3.2, add this to `~/.bashrc`:
 
 ```sh
-source <(ghist --completions bash)
+eval "$(ghist --completions bash)"
 ```
 
 For Zsh, add this to `~/.zshrc` after initializing completion:
@@ -129,12 +144,14 @@ completion package. Generating a script works outside a Git repository.
 
 ## Development
 
-Install Bash, Zsh, Ruby, [Bun](https://bun.sh/) (any version, to install the
-pinned one), [Lefthook](https://lefthook.dev/), and
+Install Bash, Zsh, Ruby, the [GitHub CLI](https://cli.github.com/),
+[Bun](https://bun.sh/) (any version, to install the pinned one),
+[Lefthook](https://lefthook.dev/), and
 [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov), then run:
 
 ```sh
 make setup
+make actions-lock-install
 rustup toolchain install "$(make print-nightly)" --profile minimal --component llvm-tools-preview
 lefthook install
 make lint test coverage
@@ -173,15 +190,13 @@ profile decision.
 the default branch. Install gitcalver with `cargo install gitcalver --locked`.
 `make publish` publishes that version.
 
-The first publish is manual: crates.io Trusted Publishing cannot create a crate.
-After it exists, configure its trusted publisher for `shields/ghist`, workflow
-`publish.yml`, and environment `release`. See the
-[crates.io setup instructions](https://crates.io/docs/trusted-publishing).
-Subsequent pushes to `main` run the full CI workflow before publishing with a
-short-lived OIDC token.
+A push to `main` runs the full CI workflow and then publishes to crates.io with
+a short-lived OIDC token, through
+[Trusted Publishing](https://crates.io/docs/trusted-publishing) for workflow
+`publish.yml` and environment `release`.
 
 The same workflow tags every tested `main` commit that is still the tip of
 `main` as `v0.YYYYMMDD.N`. The [Homebrew tap](https://msrl.dev/homebrew-tap)
-picks up new tags; see its
+picks up new tags and builds bottles; see its
 [release documentation](https://msrl.dev/homebrew-tap/blob/main/docs/releases.md).
 The formula template is `packaging/homebrew/formula.rb.in`.
